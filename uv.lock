@@ -1309,7 +1309,7 @@ wheels = [
 
 [[package]]
 name = "wyrmctl"
-version = "0.4.1"
+version = "0.4.10"
 source = { editable = "../wyrmctl/packages/wyrmctl" }
 dependencies = [
     { name = "pyyaml" },
@@ -1328,7 +1328,7 @@ provides-extras = ["signing"]
 
 [[package]]
 name = "wyrmctl-cloudflare"
-version = "0.4.1"
+version = "0.4.10"
 source = { directory = "../wyrmctl/packages/wyrmctl-cloudflare" }
 dependencies = [
     { name = "requests" },
@@ -1343,7 +1343,7 @@ requires-dist = [
 
 [[package]]
 name = "wyrmctl-digitalocean"
-version = "0.4.1"
+version = "0.4.10"
 source = { directory = "../wyrmctl/packages/wyrmctl-digitalocean" }
 dependencies = [
     { name = "requests" },
@@ -1358,7 +1358,7 @@ requires-dist = [
 
 [[package]]
 name = "wyrmctl-godaddy"
-version = "0.4.1"
+version = "0.4.10"
 source = { directory = "../wyrmctl/packages/wyrmctl-godaddy" }
 dependencies = [
     { name = "requests" },
@@ -1373,7 +1373,7 @@ requires-dist = [
 
 [[package]]
 name = "wyrmctl-namecheap"
-version = "0.4.1"
+version = "0.4.10"
 source = { directory = "../wyrmctl/packages/wyrmctl-namecheap" }
 dependencies = [
     { name = "requests" },
@@ -1388,7 +1388,7 @@ requires-dist = [
 
 [[package]]
 name = "wyrmctl-route53"
-version = "0.4.1"
+version = "0.4.10"
 source = { directory = "../wyrmctl/packages/wyrmctl-route53" }
 dependencies = [
     { name = "boto3" },

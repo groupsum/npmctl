@@ -56,7 +56,8 @@ def cleanup_marker(npm: NpmClient, text: str) -> None:
         if _matches(item, text) and caps.proxy_hosts.delete:
             best_effort_delete(npm, ResourceKind.PROXY_HOST, item.id)
     for item in state.access_lists:
-        if _matches(item, text) and caps.access_lists.delete:
+        if _matches(item, text):
+            # The test creates stock ACLs directly, outside the managed planner.
             best_effort_delete(npm, ResourceKind.ACCESS_LIST, item.id)
     for item in state.certificates:
         if _matches(item, text) and caps.certificates.delete:

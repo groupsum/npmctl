@@ -31,6 +31,10 @@ def test_real_npm_proxy_host_field_readback_update_adopt_owner_scope_and_cleanup
     try:
         cert_name = f"{run}-cert"
         acl_name = f"{run}-acl"
+        acl = npm.create_resource(
+            ResourceKind.ACCESS_LIST,
+            {"name": acl_name, "satisfy_any": False, "pass_auth": False, "items": [], "clients": []},
+        )
         domain = f"{run}.example.invalid"
         desired = {
             "apiVersion": "npmctl.com/v1",
@@ -44,13 +48,6 @@ def test_real_npm_proxy_host_field_readback_update_adopt_owner_scope_and_cleanup
                     "meta": {"managed_by": "npmctl", "owner": owner_a, "resource_id": f"{run}.cert"},
                 }
             ],
-            "access_lists": [
-                {
-                    "name": acl_name,
-                    "api_payload": {"satisfy_any": 0, "pass_auth": 0, "items": [], "clients": []},
-                    "meta": {"managed_by": "npmctl", "owner": owner_a, "resource_id": f"{run}.acl"},
-                }
-            ],
             "proxy_hosts": [
                 {
                     "domain_names": [domain],
@@ -58,7 +55,7 @@ def test_real_npm_proxy_host_field_readback_update_adopt_owner_scope_and_cleanup
                     "forward_host": "127.0.0.1",
                     "forward_port": 8443,
                     "certificate_ref": f"{run}.cert",
-                    "access_list_ref": f"{run}.acl",
+                    "access_list_id": acl.id,
                     "ssl_forced": 1,
                     "caching_enabled": 1,
                     "block_exploits": 1,

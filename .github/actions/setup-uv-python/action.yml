@@ -9,7 +9,7 @@ inputs:
   wyrmctl-commit:
     description: Immutable public Wyrmctl source commit used by the workspace lockfile
     required: false
-    default: "6c841ae783447f7f540a3884ce167da9c71fc700"
+    default: "22be0844ae336cb55127ab047b001dd9dd211b03"
   enable-cache:
     description: Enable uv cache
     required: false
