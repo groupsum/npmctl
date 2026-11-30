@@ -7,7 +7,6 @@ import yaml
 
 from npmctl.artifacts import PlanArtifact, write_artifact
 from npmctl.cli import _apply_plan_artifact, _write_plan_artifact, main
-from npmctl.contracts import semantic_digest
 from npmctl.models import DesiredState, ExistingState
 from npmctl.planner import Plan
 from npmctl.repository import repository_document
@@ -99,9 +98,6 @@ def test_write_and_apply_empty_plan_artifact(tmp_path: Path, capsys, monkeypatch
     )
     _write_plan_artifact(args, plan, DesiredState(schema_version=3), ExistingState(), capabilities)
     assert out.exists()
-    document = yaml.safe_load(out.read_text(encoding="utf-8"))
-    document["spec"]["inputs"]["liveStateFingerprint"] = semantic_digest([])
-    write_artifact(out, document)
     apply_args = argparse.Namespace(
         artifact=str(out),
         repository="org/repo",

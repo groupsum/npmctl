@@ -21,19 +21,18 @@ from real_npm_helpers import (
 pytestmark = pytest.mark.npm
 
 
-def test_real_npm_access_list_create_readback_update_delete_and_proxy_reference(tmp_path: Path) -> None:
+def test_real_npm_access_list_is_externally_managed_and_proxy_can_reference_it(tmp_path: Path, capsys) -> None:
     require_real_npm()
     npm = client()
     caps = npm.capabilities()
-    if not caps.access_lists.list:
-        pytest.fail("this NPM schema does not expose access-list list")
-    if not caps.access_lists.create:
-        pytest.fail("this NPM schema does not expose access-list create")
+    assert caps.access_lists.list
+    assert not caps.access_list_metadata
+    assert not caps.access_lists.create and not caps.access_lists.update and not caps.access_lists.delete
     run = marker()
     acl_name = f"{run}-acl"
     cleanup_marker(npm, run)
     try:
-        desired = {
+        managed = {
             "apiVersion": "npmctl.com/v1",
             "schemaVersion": 2,
             "access_lists": [
@@ -43,13 +42,26 @@ def test_real_npm_access_list_create_readback_update_delete_and_proxy_reference(
                     "meta": {"managed_by": "npmctl", "owner": run, "resource_id": f"{run}.acl"},
                 }
             ],
+        }
+        assert main([*common_args(), "--output", "json", "apply", str(write_doc(tmp_path, managed))]) == 1
+        assert "access_list_metadata_unsupported" in capsys.readouterr().out
+        assert not any(item.name == acl_name for item in npm.list_resource(ResourceKind.ACCESS_LIST))
+
+        acl = npm.create_resource(
+            ResourceKind.ACCESS_LIST,
+            {"name": acl_name, "satisfy_any": False, "pass_auth": False, "items": [], "clients": []},
+        )
+        assert acl.identity is None
+        desired = {
+            "apiVersion": "npmctl.com/v1",
+            "schemaVersion": 2,
             "proxy_hosts": [
                 {
                     "domain_names": [f"{run}.example.invalid"],
                     "forward_scheme": "http",
                     "forward_host": "127.0.0.1",
                     "forward_port": 8080,
-                    "access_list_ref": f"{run}.acl",
+                    "access_list_id": acl.id,
                     "meta": {"managed_by": "npmctl", "owner": run, "resource_id": f"{run}.proxy"},
                 }
             ],
@@ -68,23 +80,20 @@ def test_real_npm_access_list_create_readback_update_delete_and_proxy_reference(
         ][0]
         assert proxy.raw["access_list_id"] == acl.id
 
-        if caps.access_lists.update:
-            updated = npm.update_resource(
-                ResourceKind.ACCESS_LIST,
-                acl.id,
-                {"name": acl_name, "satisfy_any": 1, "pass_auth": 0, "items": [], "clients": []},
-                method=caps.access_lists.update_method or "put",
-            )
-            assert updated.raw["satisfy_any"] == 1
-        if caps.access_lists.delete:
-            best_effort_delete(npm, ResourceKind.PROXY_HOST, proxy.id)
-            wait_until_absent(
-                npm,
-                ResourceKind.PROXY_HOST,
-                lambda item: item.identity is not None and item.identity.resource_id == f"{run}.proxy",
-            )
-            assert npm.delete_resource(ResourceKind.ACCESS_LIST, acl.id) is True
-            wait_until_absent(npm, ResourceKind.ACCESS_LIST, lambda item: item.name == acl_name)
+        updated = npm.update_resource(
+            ResourceKind.ACCESS_LIST,
+            acl.id,
+            {"name": acl_name, "satisfy_any": True, "pass_auth": False, "items": [], "clients": []},
+        )
+        assert updated.raw["satisfy_any"] == 1
+        best_effort_delete(npm, ResourceKind.PROXY_HOST, proxy.id)
+        wait_until_absent(
+            npm,
+            ResourceKind.PROXY_HOST,
+            lambda item: item.identity is not None and item.identity.resource_id == f"{run}.proxy",
+        )
+        assert npm.delete_resource(ResourceKind.ACCESS_LIST, acl.id) is True
+        wait_until_absent(npm, ResourceKind.ACCESS_LIST, lambda item: item.name == acl_name)
     finally:
         cleanup_marker(npm, run)
 
