@@ -16,8 +16,7 @@ permissions:
 
 jobs:
   e2e:
-    runs-on:
-      group: shortlived
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-uv-python
