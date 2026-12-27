@@ -35,8 +35,7 @@ permissions:
 
 jobs:
   prepare:
-    runs-on:
-      group: shortlived
+    runs-on: ubuntu-24.04
     outputs:
       target_ref: ${{ steps.target.outputs.ref }}
       target_sha: ${{ steps.final-target.outputs.sha }}
@@ -170,8 +169,7 @@ jobs:
 
   gates:
     needs: prepare
-    runs-on:
-      group: shortlived
+    runs-on: ubuntu-24.04
     steps:
       - name: Install GitHub CLI
         shell: bash
@@ -244,8 +242,7 @@ jobs:
 
   build:
     needs: [prepare, gates]
-    runs-on:
-      group: shortlived
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -255,8 +252,7 @@ jobs:
 
   publish:
     needs: [prepare, build]
-    runs-on:
-      group: shortlived
+    runs-on: ubuntu-24.04
     environment: pypi
     steps:
       - uses: actions/setup-python@v5
