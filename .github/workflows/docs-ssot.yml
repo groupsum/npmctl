@@ -17,8 +17,7 @@ permissions:
 jobs:
   docs-ssot:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on:
-      group: shortlived
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-uv-python
